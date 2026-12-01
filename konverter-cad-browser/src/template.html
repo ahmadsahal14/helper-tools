@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Konverter CAD Browser</title>
+<style>
+:root{--bg:#eef1f5;--panel:#ffffff;--ink:#17212e;--mute:#667385;--line:#d8dee7;--acc:#0a5cc2;--acc-ink:#ffffff;--acc-soft:#e6effb;--ok:#14803f;--err:#b8321f;--warn:#9a6700;--canvas:#ffffff;--shadow:0 1px 2px rgba(15,30,50,.06)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f141b;--panel:#171e28;--ink:#e5eaf1;--mute:#93a0b1;--line:#29333f;--acc:#5b9dff;--acc-ink:#0b1622;--acc-soft:#1a2a40;--ok:#4cc27d;--err:#ff8070;--warn:#e3b341;--shadow:none;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f141b;--panel:#171e28;--ink:#e5eaf1;--mute:#93a0b1;--line:#29333f;--acc:#5b9dff;--acc-ink:#0b1622;--acc-soft:#1a2a40;--ok:#4cc27d;--err:#ff8070;--warn:#e3b341;--shadow:none;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,"Segoe UI",Roboto,sans-serif;padding-block:24px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto}
+h1{font-size:22px;margin:0;letter-spacing:-.01em}
+.sub{color:var(--mute);margin:4px 0 20px;max-width:70ch}
+.badge{display:inline-flex;gap:6px;align-items:center;font-size:12px;color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,transparent);padding:2px 9px;border-radius:99px;margin-left:8px;vertical-align:middle;font-weight:600}
+.grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:16px;align-items:start}
+@media (max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.col{display:flex;flex-direction:column;gap:16px;min-width:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;box-shadow:var(--shadow)}
+.card h2{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);margin:0 0 12px;font-weight:700}
+#drop{border:2px dashed var(--line);border-radius:10px;padding:26px 14px;text-align:center;cursor:pointer;transition:.15s;background:var(--panel)}
+#drop:hover,#drop.over,#drop:focus-visible{border-color:var(--acc);background:var(--acc-soft);outline:none}
+#drop b{font-size:16px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mute);min-width:0}
+select,button{font:inherit;padding:8px 10px;border-radius:7px;border:1px solid var(--line);background:var(--panel);color:var(--ink);min-width:0}
+select:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+button{cursor:pointer}
+button.primary{background:var(--acc);color:var(--acc-ink);border-color:var(--acc);font-weight:600}
+button.primary:disabled{opacity:.5;cursor:wait}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+ul#list{list-style:none;margin:0;padding:0}
+#list li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;padding:10px 8px;border-radius:8px;cursor:pointer;border:1px solid transparent}
+#list li.sel{background:var(--acc-soft);border-color:color-mix(in srgb,var(--acc) 35%,transparent)}
+#list li+li{margin-top:2px}
+.tag{font-size:10.5px;font-weight:700;padding:2px 6px;border-radius:4px;text-transform:uppercase;height:max-content;margin-top:3px;background:var(--acc-soft);color:var(--acc)}
+.nm{min-width:0}.nm b{display:block;overflow-wrap:anywhere;font-weight:600}.nm small{color:var(--mute)}
+.st{grid-column:2;font-size:13px;min-width:0;overflow-wrap:anywhere}
+.mute{color:var(--mute)}.err{color:var(--err)}.warn{color:var(--warn);margin-top:2px}
+button.dl{background:var(--ok);border-color:var(--ok);color:#fff;font-weight:600;padding:5px 11px;font-size:13px}
+.spin{display:inline-block;width:11px;height:11px;border:2px solid var(--line);border-top-color:var(--acc);border-radius:50%;animation:s .8s linear infinite;margin-right:6px;vertical-align:-1px}
+@keyframes s{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){.spin{animation:none}}
+.pv{padding:0;overflow:hidden}
+.pvh{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);font-size:13px}
+.pvh span{color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.pvh button,.pvh select{padding:4px 10px;font-size:12px}.pvh select{max-width:46%}
+#cv{display:block;width:100%;height:min(62vh,560px);background:var(--canvas);touch-action:none;cursor:grab}
+#cv:active{cursor:grabbing}
+.hint{font-size:12px;color:var(--mute);padding:8px 14px;border-top:1px solid var(--line)}
+.note{font-size:13px;color:var(--mute);margin:12px 0 0}
+details summary{cursor:pointer;color:var(--mute);font-size:13px}
+details ul{margin:8px 0 0;padding-left:18px;color:var(--mute);font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Konverter CAD Browser <span class="badge">● diproses di perangkat Anda</span></h1>
+  <p class="sub">Ubah DWG/DXF menjadi PDF vektor tanpa membuka AutoCAD, atau PDF menjadi DXF. File tidak dikirim ke server mana pun.</p>
+  <div class="grid">
+    <div class="col">
+      <div class="card"><div id="drop" tabindex="0" role="button" aria-label="Pilih file"><b>Seret file ke sini</b><br><span class="mute">atau klik untuk memilih · .dwg .dxf .pdf · boleh banyak</span></div>
+        <input id="file" type="file" multiple accept=".dwg,.dxf,.pdf" hidden></div>
+      <div class="card" id="pdfopts"><h2>Pengaturan</h2>
+        <div class="opts">
+          <label>Konversi ke<select id="target"><option value="auto">Otomatis (DWG/DXF→PDF, PDF→DXF)</option><option value="pdf">PDF</option><option value="dxf">DXF</option></select></label>
+          <label>Ukuran kertas<select id="paper"><option value="A3" selected>A3</option><option value="A4">A4</option><option value="A2">A2</option><option value="A1">A1</option><option value="A0">A0</option><option value="auto">Otomatis (skala tetap)</option></select></label>
+          <label>Skala<select id="scale"><option value="fit" selected>Fit ke kertas</option><option value="1">1:1</option><option value="10">1:10</option><option value="20">1:20</option><option value="25">1:25</option><option value="50">1:50</option><option value="75">1:75</option><option value="100">1:100</option><option value="200">1:200</option><option value="500">1:500</option><option value="1000">1:1000</option></select></label>
+          <label>Orientasi<select id="orient"><option value="auto">Otomatis</option><option value="landscape">Landscape</option><option value="portrait">Portrait</option></select></label>
+          <label>Warna<select id="color"><option value="color">Sesuai gambar</option><option value="mono">Hitam-putih</option></select></label>
+          <label>Tebal garis<select id="lw"><option value="drawing">Sesuai gambar</option><option value="thin">Tipis (0,1 mm)</option><option value="medium">Minimal 0,18 mm</option><option value="bold">Tebal</option></select></label>
+          <label>Isi halaman<select id="layouts"><option value="model" selected>Model space</option><option value="layouts">Semua layout (paper space)</option></select></label>
+          <label>Area gambar<select id="extents"><option value="auto">Abaikan objek terpencil</option><option value="all">Semua objek (extents)</option></select></label>
+        </div>
+        <p class="note">Skala 1:N mengasumsikan satuan gambar sesuai pengaturan INSUNITS (bila kosong dianggap mm). Pengaturan kertas hanya berlaku untuk hasil PDF.</p>
+      </div>
+      <div class="card" id="listCard" hidden><h2>Antrian</h2><ul id="list"></ul>
+        <div class="row"><button class="primary" id="go">Konversi</button><button id="clear">Kosongkan</button></div></div>
+    </div>
+    <div class="col">
+      <div class="card pv"><div class="pvh"><span id="pvname">Pratinjau</span><select id="view" hidden aria-label="Tampilan"></select><button id="fitbtn" title="Sesuaikan tampilan">Fit</button></div>
+        <canvas id="cv" aria-label="Pratinjau gambar"></canvas>
+        <div class="hint">Geser untuk menggeser · gulir untuk zoom · klik ganda untuk fit.</div></div>
+      <div class="card"><details><summary>Batasan versi browser</summary><ul>
+        <li>Yang dirender ke PDF: garis, polyline, busur, lingkaran, elips, spline, teks, MTEXT, blok, dimensi, arsir (solid &amp; pola), solid.</li>
+        <li>Belum didukung &amp; dilewati: MULTILEADER, tabel, objek 3D, gambar tempelan. Daftarnya muncul di hasil.</li>
+        <li>Layout (paper space) didukung: viewport dirender untuk tampak atas dengan bingkai persegi. Viewport 3D/miring, bingkai non-persegi, dan layer beku per viewport belum diterapkan.</li>
+        <li>Teks memakai font Helvetica; font khusus (SHX/TTF) diganti. Karakter non-Latin menjadi “?”.</li>
+        <li>PDF → DXF merekonstruksi garis dan teks saja. PDF hasil scan tidak bisa.</li>
+        <li>Menulis DWG tidak tersedia di browser (formatnya tertutup). Gunakan DXF, yang bisa dibuka semua software CAD.</li>
+      </ul></details></div>
+    </div>
+  </div>
+</div>
+<script>/*PDFJS*/</script>
+<script>window.__WASM_GZ_B64="__WASM__";window.__PDFWORKER_GZ_B64="__WORKER__";</script>
+<script>/*BUNDLE*/</script>
+</body>
+</html>
