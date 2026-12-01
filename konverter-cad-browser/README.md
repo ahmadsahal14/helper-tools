@@ -27,5 +27,5 @@ npm run build        # -> dist/konverter-cad.html
 
 Struktur: `src/cad.js` (scene, viewport, PDF), `src/pdfimport.js` (PDF→DXF), `src/main.js` (UI), `src/template.html`, `build.mjs` (esbuild + inline WASM/pdf.js terkompresi).
 
-## Lisensi pihak ketiga
-LibreDWG (GPL-3.0) melalui `@mlightcad/libredwg-web`, dan pdf.js (Apache-2.0). Karena LibreDWG berlisensi GPL-3.0, distribusi hasil build mengikuti ketentuan GPL-3.0.
+## Lisensi
+Proyek ini berlisensi **GPL-3.0** (lihat [`LICENSE`](LICENSE)) karena menyertakan LibreDWG. Rincian komponen pihak ketiga dan tautan sumbernya ada di [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
